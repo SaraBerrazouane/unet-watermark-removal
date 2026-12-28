@@ -1,4 +1,4 @@
-# U-Net Image Restoration — Watermark Removal
+# U-Net Image Restoration : Watermark Removal
 
 A TensorFlow/Keras implementation of **U-Net for image-to-image restoration**, trained to remove watermarks from images using paired watermarked and clean examples.
 
