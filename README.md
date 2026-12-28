@@ -1,40 +1,132 @@
-# U-Net Watermark Removal
+# U-Net Image Restoration — Watermark Removal
 
-Keras/TensorFlow implementation of a U-Net that removes watermarks from images. The model is trained on paired images (watermarked input, clean target) and evaluated visually on a held-out validation set.
+A TensorFlow/Keras implementation of **U-Net for image-to-image restoration**, trained to remove watermarks from images using paired watermarked and clean examples.
 
-## Method
+The model learns a pixel-level mapping from an input image containing a watermark to its corresponding watermark-free target.
 
-- Input and output: 128 x 128 x 3 RGB images, pixel values scaled to [0, 1]
-- Encoder: 4 blocks of two 3x3 convolutions (64, 128, 256, 512 filters), max pooling, dropout 0.2
-- Bottleneck: two 3x3 convolutions with 1024 filters, dropout 0.3
-- Decoder: 4 upsampling blocks with skip connections from the encoder
-- Output: 1x1 convolution with 3 channels and sigmoid activation
-- Loss: 0.7 x MSE + 0.3 x MAE
-- Optimizer: Adam, learning rate 3e-4, with EarlyStopping (patience 10) and ReduceLROnPlateau (factor 0.2, patience 5)
-- Training: batch size 16, up to 100 epochs
+## Overview
+
+- Paired image-to-image training.
+- U-Net encoder-decoder architecture with skip connections.
+- RGB images resized to `128 × 128` and normalized to `[0, 1]`.
+- Training monitored using validation loss and MAE.
+- Visual comparison of input images, clean targets, and model predictions.
+
+## Model Architecture
+
+The network follows a U-Net architecture with four encoder blocks, a bottleneck, and four decoder blocks.
+
+| Component | Configuration |
+|---|---|
+| Encoder | 64, 128, 256, 512 filters |
+| Bottleneck | 1024 filters |
+| Convolutions | Two 3 × 3 convolutions per block |
+| Downsampling | Max pooling |
+| Upsampling | UpSampling2D |
+| Skip connections | Encoder features concatenated with decoder features |
+| Output | 1 × 1 convolution, 3 channels, sigmoid activation |
+
+### Training Configuration
+
+| Parameter | Value |
+|---|---|
+| Input size | 128 × 128 × 3 |
+| Optimizer | Adam |
+| Learning rate | 0.0003 |
+| Loss function | 0.7 × MSE + 0.3 × MAE |
+| Batch size | 16 |
+| Maximum epochs | 100 |
+| Early stopping | Patience of 10 epochs |
+| Learning rate reduction | Factor 0.2, patience of 5 |
 
 ## Dataset
 
-[Watermarked / Not Watermarked Images](https://www.kaggle.com/datasets/felicepollano/watermarked-not-watermarked-images) (Kaggle). The data is not redistributed here. Download it and arrange it as follows (1743 training pairs, 107 validation pairs were used):
+The project uses the [Watermarked / Not Watermarked Images dataset](https://www.kaggle.com/datasets/felicepollano/watermarked-not-watermarked-images) from Kaggle.
 
+The dataset is organized into paired watermarked and clean images:
+
+- **Training:** 1,743 image pairs
+- **Validation:** 107 image pairs
+
+The dataset is not included in this repository. Download it from Kaggle and arrange the folders as follows:
+
+```text
+data/
+└── wm-nowm/
+    ├── train/
+    │   ├── watermark/
+    │   └── no-watermark/
+    └── valid/
+        ├── watermark/
+        └── no-watermark/
 ```
-data/wm-nowm/
-  train/watermark/       train/no-watermark/
-  valid/watermark/       valid/no-watermark/
+
+Each watermarked image must have a corresponding clean image with the same filename.
+
+## Workflow
+
+1. Load matching watermarked and clean image pairs.
+2. Resize images and normalize pixel values.
+3. Build and compile the U-Net model.
+4. Train the model using the paired images.
+5. Monitor validation loss and MAE during training.
+6. Visualize training curves and compare predictions against clean targets.
+7. Save the trained model.
+
+## Results
+
+The notebook evaluates the model visually on validation examples, displaying:
+
+- Original watermarked images.
+- Corresponding clean target images.
+- Images reconstructed by the trained U-Net.
+
+Training and validation loss and MAE curves are also plotted to monitor the learning process.
+
+## Installation and Usage
+
+Clone the repository:
+
+```bash
+git clone https://github.com/SaraBerrazouane/unet-watermark-removal.git
+cd unet-watermark-removal
 ```
 
-Watermarked and clean images must share the same file name. To use another location, set the `DATA_DIR` environment variable.
-
-## Usage
+Install the dependencies:
 
 ```bash
 pip install -r requirements.txt
+```
+
+Download and arrange the dataset using the structure described above.
+
+**Before running the notebook:** update `base_path` in the path configuration cell to point to your local `wm-nowm` dataset directory.
+
+Launch Jupyter Notebook:
+
+```bash
 jupyter notebook lab_watermark_removal_unet.ipynb
 ```
 
-The notebook loads the pairs, builds and trains the U-Net, saves the model as `watermark_remover_model.keras`, plots the loss and MAE curves, and shows predictions on validation images.
+Run the notebook cells to load the data, build the model, train it, and visualize the predictions.
 
-## Files
+## Project Structure
 
-- `lab_watermark_removal_unet.ipynb`: full pipeline (data loading, model, training, evaluation)
-- `requirements.txt`: Python dependencies
+```text
+unet-watermark-removal/
+├── lab_watermark_removal_unet.ipynb
+├── requirements.txt
+└── README.md
+```
+
+The notebook contains the complete implementation, from data loading and preprocessing to model training and visual evaluation.
+
+## Technologies
+
+- Python
+- TensorFlow / Keras
+- U-Net
+- NumPy
+- Matplotlib
+- Pillow
+- Jupyter Notebook
